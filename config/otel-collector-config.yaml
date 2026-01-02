@@ -59,6 +59,10 @@ exporters:
     tls:
       insecure: true
 
+  # Loki exporter for logs
+  loki:
+    endpoint: http://loki:3100/loki/api/v1/push
+
   # Debug/console exporter for logs (troubleshooting)
   logging:
     loglevel: info
@@ -81,11 +85,11 @@ service:
       processors: [memory_limiter, batch, resource, attributes]
       exporters: [prometheus]
 
-    # Logs pipeline: OTLP -> Logging (console output)
+    # Logs pipeline: OTLP -> Loki
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource, attributes]
-      exporters: [logging]
+      exporters: [loki, logging]
 
     # Traces pipeline: OTLP -> Tempo
     traces:
