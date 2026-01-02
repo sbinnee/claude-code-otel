@@ -98,14 +98,17 @@ source /Users/seongbin/workspace/monitor_cc/.env
 
 ## Available Metrics
 
-Claude Code exports the following metrics:
+Claude Code exports the following metrics via OTLP:
 
+**Implemented on Dashboard:**
 - `claude_code.session.count` - CLI sessions started
 - `claude_code.token.usage` - Token consumption (input/output/cache)
 - `claude_code.cost.usage` - USD cost by model
 - `claude_code.lines_of_code.count` - Code modifications (added/removed)
 - `claude_code.code_edit_tool.decision` - Tool usage statistics
 - `claude_code.active_time.total` - Session duration
+
+**Available but not yet implemented on dashboard:**
 - `claude_code.commit.count` - Git commits created
 - `claude_code.pull_request.count` - PRs created
 
@@ -119,16 +122,18 @@ Claude Code exports the following metrics:
 
 ## Dashboard Panels
 
-The pre-built Grafana dashboard includes:
+The pre-built Grafana dashboard includes 10 panels:
 
-1. **Overview Stats**: Sessions, tokens, cost (last hour)
-2. **Token Usage Rate**: Real-time token consumption by type
-3. **Cost Rate**: Spending trends by model
-4. **Tool Usage**: Most used tools
-5. **Code Changes**: Lines added/removed
-6. **Logs Viewer**: Real-time log streaming
-7. **Token Distribution**: Pie chart by model
-8. **Top Sessions**: Highest token consumers
+1. **Sessions (Last Hour)** - Count of CLI sessions
+2. **Total Tokens (Last Hour)** - Token consumption sum
+3. **Cost (Last Hour)** - USD cost in last hour
+4. **Token Usage Rate by Type** - Input/output/cache breakdown over time
+5. **Cost Rate by Model** - Spending by model over time
+6. **Tool Usage (5min windows)** - Edit/Write/NotebookEdit decision counts
+7. **Lines of Code Modified Rate** - Added/removed lines over time
+8. **Token Distribution by Model (1h)** - Pie chart of token usage by model
+9. **Top Sessions by Token Usage (1h)** - Table of highest consuming sessions
+10. **Active Time Rate** - Session activity rate over time
 
 ## Configuration
 

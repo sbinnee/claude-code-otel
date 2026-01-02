@@ -4,12 +4,6 @@ networks:
   monitoring:
     driver: bridge
 
-volumes:
-  prometheus-data:
-  loki-data:
-  tempo-data:
-  grafana-data:
-
 services:
   # OpenTelemetry Collector - Central telemetry hub
   otel-collector:
@@ -47,7 +41,7 @@ services:
       - '--web.enable-remote-write-receiver'
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus-data:/prometheus
+      - ./volumes/prometheus:/prometheus
     ports:
       - "9090:9090"
     networks:
@@ -66,7 +60,7 @@ services:
     command: -config.file=/etc/loki/loki-config.yaml
     volumes:
       - ./config/loki-config.yaml:/etc/loki/loki-config.yaml:ro
-      - loki-data:/loki
+      - ./volumes/loki:/loki
     ports:
       - "3100:3100"
     networks:
@@ -85,7 +79,7 @@ services:
     command: ["-config.file=/etc/tempo/tempo-config.yaml"]
     volumes:
       - ./config/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
-      - tempo-data:/var/tempo
+      - ./volumes/tempo:/var/tempo
     ports:
       - "3200:3200"   # Tempo query frontend
       - "4319:4317"   # OTLP gRPC (alternative port to avoid conflict)
@@ -110,7 +104,7 @@ services:
       - GF_SERVER_ROOT_URL=http://localhost:3000
       - GF_INSTALL_PLUGINS=
     volumes:
-      - grafana-data:/var/lib/grafana
+      - ./volumes/grafana:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
