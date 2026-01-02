@@ -1,8 +1,5 @@
-version: '3.8'
-
 networks:
   monitoring:
-    driver: bridge
 
 services:
   # OpenTelemetry Collector - Central telemetry hub
@@ -15,17 +12,10 @@ services:
     ports:
       - "4317:4317"   # OTLP gRPC receiver
       - "4318:4318"   # OTLP HTTP receiver
-      - "8888:8888"   # Prometheus metrics exposed by collector
       - "8889:8889"   # Prometheus exporter metrics
-      - "13133:13133" # Health check
     networks:
       - monitoring
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:13133/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
   # Prometheus - Metrics storage and querying
   prometheus:
@@ -72,27 +62,6 @@ services:
       timeout: 10s
       retries: 3
 
-  # Tempo - Distributed tracing (future-ready)
-  tempo:
-    image: grafana/tempo:2.3.1
-    container_name: tempo
-    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
-    volumes:
-      - ./config/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
-      - ./volumes/tempo:/var/tempo
-    ports:
-      - "3200:3200"   # Tempo query frontend
-      - "4319:4317"   # OTLP gRPC (alternative port to avoid conflict)
-      - "4320:4318"   # OTLP HTTP (alternative port to avoid conflict)
-    networks:
-      - monitoring
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3200/ready"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
   # Grafana - Unified visualization
   grafana:
     image: grafana/grafana:10.3.1
@@ -114,7 +83,6 @@ services:
     depends_on:
       - prometheus
       - loki
-      - tempo
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/health"]

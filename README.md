@@ -1,19 +1,42 @@
 # Claude Code Monitoring Stack
 
-A comprehensive monitoring solution for Claude Code telemetry using OpenTelemetry, Prometheus, Loki, Tempo, and Grafana.
+A comprehensive monitoring solution for Claude Code telemetry using OpenTelemetry, Prometheus, Loki, and Grafana.
 
 ## Architecture
 
 ```
 Claude Code → OTLP (4317/4318) → OpenTelemetry Collector
                                         ↓
-                    ┌──────────────────┼──────────────────┐
-                    ↓                  ↓                  ↓
-              Prometheus (9090)   Loki (3100)      Tempo (3200)
-                    └──────────────────┼──────────────────┘
-                                       ↓
+                    ┌───────────────────┴───────────────────┐
+                    ↓                                       ↓
+              Prometheus (9090)                      Loki (3100)
+                    └───────────────────┬───────────────────┘
+                                        ↓
                                  Grafana (3000)
 ```
+
+## What Each Service Does
+
+**Prometheus** - Metrics Storage & Querying
+- Stores time-series metrics: token counts, costs, sessions, tool usage, active time
+- Powers dashboard stat panels and graphs
+- Data persists in `./volumes/prometheus/`
+
+**Loki** - Log Storage & Searching
+- Stores structured logs: user prompts, API requests, tool decisions, errors
+- Powers "User Prompts" panel and log viewer
+- Data persists in `./volumes/loki/`
+
+**Grafana** - Visualization Dashboard
+- Web interface that queries Prometheus and Loki
+- Displays all dashboard panels, metrics, and logs in one unified interface
+- Stores dashboard configs and user settings in `./volumes/grafana/`
+- Access at http://localhost:3000
+
+**OpenTelemetry Collector** - Data Router
+- Receives telemetry from Claude Code (OTLP protocol on ports 4317/4318)
+- Routes metrics to Prometheus, logs to Loki
+- Acts as a buffer and processor between Claude Code and storage backends
 
 ## Quick Start
 
@@ -92,7 +115,6 @@ source /Users/seongbin/workspace/monitor_cc/.env
 | Grafana | http://localhost:3000 | Visualization dashboard |
 | Prometheus | http://localhost:9090 | Metrics queries and exploration |
 | Loki | http://localhost:3100 | Log queries (via Grafana) |
-| Tempo | http://localhost:3200 | Trace queries (via Grafana) |
 | OTLP gRPC | http://localhost:4317 | Claude Code telemetry endpoint |
 | OTLP HTTP | http://localhost:4318 | Alternative telemetry endpoint |
 

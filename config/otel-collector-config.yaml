@@ -53,30 +53,11 @@ exporters:
     const_labels:
       environment: production
 
-  # Tempo/OTLP exporter for traces
-  otlp/tempo:
-    endpoint: tempo:4317
-    tls:
-      insecure: true
-
   # Loki exporter for logs
   loki:
     endpoint: http://loki:3100/loki/api/v1/push
 
-  # Debug/console exporter for logs (troubleshooting)
-  logging:
-    loglevel: info
-
-extensions:
-  health_check:
-    endpoint: 0.0.0.0:13133
-  pprof:
-    endpoint: 0.0.0.0:1777
-  zpages:
-    endpoint: 0.0.0.0:55679
-
 service:
-  extensions: [health_check, pprof, zpages]
 
   pipelines:
     # Metrics pipeline: OTLP -> Prometheus
@@ -89,13 +70,7 @@ service:
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource, attributes]
-      exporters: [loki, logging]
-
-    # Traces pipeline: OTLP -> Tempo
-    traces:
-      receivers: [otlp]
-      processors: [memory_limiter, batch, resource, attributes]
-      exporters: [otlp/tempo]
+      exporters: [loki]
 
   telemetry:
     logs:

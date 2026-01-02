@@ -50,13 +50,6 @@ scrape_configs:
         labels:
           service: 'loki'
 
-  # Scrape Tempo metrics
-  - job_name: 'tempo'
-    static_configs:
-      - targets: ['tempo:3200']
-        labels:
-          service: 'tempo'
-
   # Scrape Grafana metrics
   - job_name: 'grafana'
     static_configs:
